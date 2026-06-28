@@ -1,0 +1,61 @@
+# ============================================
+# Web Framework & API
+# ============================================
+fastapi>=0.115.0,<1.0.0     # FastAPI web framework
+uvicorn[standard]>=0.30.0,<1.0.0  # ASGI server
+python-multipart>=0.0.9,<1.0.0
+
+# ============================================
+# Async HTTP & Crawling
+# ============================================
+aiohttp>=3.10.0,<4.0.0
+aiohttp-retry>=2.8.3,<3.0.0
+brotli>=1.1.0,<2.0.0     # Required for Brotli compression support
+requests>=2.32.0,<3.0.0
+
+# ============================================
+# HTML & Document Parsing
+# ============================================
+beautifulsoup4>=4.12.0,<5.0.0  # HTML parsing
+html5lib>=1.1,<2.0.0           # Pure Python HTML5 parser (replaces lxml)
+
+# ============================================
+# Document Processing
+# ============================================
+pypdf>=4.0.0,<5.0.0         # PDF parsing (pure Python)
+pandas>=2.2.0,<3.0.0        # CSV processing (may need compilation)
+openpyxl>=3.1.0,<4.0.0      # Excel processing
+python-magic>=0.4.27,<1.0.0 # MIME type detection
+
+# ============================================
+# Text Processing & AI
+# ============================================
+langchain-text-splitters>=0.3.0,<0.4.0
+tiktoken>=0.7.0,<1.0.0
+vertexai>=1.7.0,<2.0.0
+google-cloud-aiplatform>=1.50.0,<2.0.0
+
+# ============================================
+# Google Cloud Services
+# ============================================
+google-cloud-bigquery>=3.25.0,<4.0.0
+google-cloud-storage>=2.18.0,<3.0.0
+google-auth>=2.35.0,<3.0.0
+
+# ============================================
+# Configuration & Utilities
+# ============================================
+python-dotenv>=1.0.1,<2.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.5.0,<3.0.0
+
+# ============================================
+# Rate Limiting & Security
+# ============================================
+slowapi>=0.1.9,<1.0.0
+limits>=3.8.0,<4.0.0
+
+# ============================================
+# Logging & Monitoring
+# ============================================
+python-json-logger>=2.0.7,<3.0.0
