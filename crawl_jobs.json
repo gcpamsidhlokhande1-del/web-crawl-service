@@ -1,0 +1,165 @@
+{
+  "01d65d84-7cfd-40d6-b583-364b25490d27": {
+    "completed_at": "2026-06-28T17:47:58.997867+00:00",
+    "created_at": "2026-06-28T17:47:45.542991+00:00",
+    "error_details": null,
+    "inserted_rows": 2,
+    "job_id": "01d65d84-7cfd-40d6-b583-364b25490d27",
+    "message": "Crawl completed successfully",
+    "payload": {
+      "allowed_domains": null,
+      "allowed_languages": null,
+      "allowed_paths": [
+        "/india/maharashtra"
+      ],
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 3,
+      "max_links": null,
+      "user": "system",
+      "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+    },
+    "request_id": "9432265d-c273-4214-a8a1-00d61443d5a4",
+    "started_at": "2026-06-28T17:47:45.545934+00:00",
+    "status": "completed",
+    "total_chunks_created": 2,
+    "total_pages_crawled": 2,
+    "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+  },
+  "246b8f1d-1131-49eb-8eeb-73bc8aab19b7": {
+    "completed_at": "2026-06-28T17:34:42.168289+00:00",
+    "created_at": "2026-06-28T17:34:10.785657+00:00",
+    "error_details": null,
+    "inserted_rows": 91,
+    "job_id": "246b8f1d-1131-49eb-8eeb-73bc8aab19b7",
+    "message": "Crawl completed successfully",
+    "payload": {
+      "allowed_domains": [
+        "timesofindia.indiatimes.com"
+      ],
+      "allowed_languages": [
+        "en"
+      ],
+      "allowed_paths": [
+        "/"
+      ],
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 5,
+      "max_links": 5000,
+      "user": "system",
+      "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+    },
+    "request_id": "917a88c9-9662-43ad-b14a-e42cdcf51399",
+    "started_at": "2026-06-28T17:34:10.789360+00:00",
+    "status": "completed",
+    "total_chunks_created": 91,
+    "total_pages_crawled": 4,
+    "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+  },
+  "37ed6b36-41cd-4ecd-a268-e11d69438ff9": {
+    "completed_at": "2026-06-28T19:20:04.140706+00:00",
+    "created_at": "2026-06-28T17:55:18.918849+00:00",
+    "error_details": null,
+    "inserted_rows": 24561,
+    "job_id": "37ed6b36-41cd-4ecd-a268-e11d69438ff9",
+    "message": "Crawl completed successfully",
+    "payload": {
+      "allowed_domains": null,
+      "allowed_languages": null,
+      "allowed_paths": null,
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 3,
+      "max_links": null,
+      "user": "system",
+      "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+    },
+    "request_id": "ad6e2c17-1c38-4fff-ac4f-41ce4d79c412",
+    "started_at": "2026-06-28T17:55:18.922298+00:00",
+    "status": "completed",
+    "total_chunks_created": 24561,
+    "total_pages_crawled": 4997,
+    "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+  },
+  "a5f79191-ecc6-4044-97f4-11f60a7ffd98": {
+    "completed_at": "2026-06-28T17:29:23.980949+00:00",
+    "created_at": "2026-06-28T17:29:10.935996+00:00",
+    "error_details": null,
+    "inserted_rows": 2,
+    "job_id": "a5f79191-ecc6-4044-97f4-11f60a7ffd98",
+    "message": "Crawl completed successfully",
+    "payload": {
+      "allowed_domains": [
+        "timesofindia.indiatimes.com"
+      ],
+      "allowed_languages": [
+        "en"
+      ],
+      "allowed_paths": [
+        "/india/maharashtra"
+      ],
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 5,
+      "max_links": 5000,
+      "user": "system",
+      "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+    },
+    "request_id": "5e45a2ff-8f7e-4ef5-858b-6b8ca671e2dd",
+    "started_at": "2026-06-28T17:29:10.939731+00:00",
+    "status": "completed",
+    "total_chunks_created": 2,
+    "total_pages_crawled": 2,
+    "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+  },
+  "b98850cb-c407-4b1c-a129-fee5ddc08cc3": {
+    "completed_at": null,
+    "created_at": "2026-06-28T17:14:57.259778+00:00",
+    "error_details": null,
+    "inserted_rows": null,
+    "job_id": "b98850cb-c407-4b1c-a129-fee5ddc08cc3",
+    "message": "Crawling in progress...",
+    "payload": {
+      "allowed_domains": null,
+      "allowed_languages": null,
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 5,
+      "max_links": null,
+      "user": "system",
+      "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+    },
+    "request_id": "fdb566e6-6af5-40ec-9fb0-830c39852ca5",
+    "started_at": "2026-06-28T17:14:57.262202+00:00",
+    "status": "processing",
+    "total_chunks_created": null,
+    "total_pages_crawled": null,
+    "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+  },
+  "c58dde45-6caa-4c71-b204-77f18275d55d": {
+    "completed_at": null,
+    "created_at": "2026-06-28T17:48:17.311292+00:00",
+    "error_details": null,
+    "inserted_rows": null,
+    "job_id": "c58dde45-6caa-4c71-b204-77f18275d55d",
+    "message": "Crawling in progress...",
+    "payload": {
+      "allowed_domains": null,
+      "allowed_languages": null,
+      "allowed_paths": null,
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 3,
+      "max_links": null,
+      "user": "system",
+      "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+    },
+    "request_id": "6d458bd7-0d60-4e79-aa8b-d35be9b7c021",
+    "started_at": "2026-06-28T17:48:17.313668+00:00",
+    "status": "processing",
+    "total_chunks_created": null,
+    "total_pages_crawled": null,
+    "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+  }
+}

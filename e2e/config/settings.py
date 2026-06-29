@@ -2,19 +2,42 @@
 
 import os
 from functools import lru_cache
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
 
-load_dotenv()
+# Force reload of .env file
+load_dotenv(override=True)
 
 
 @lru_cache(maxsize=1)
 def get_settings() -> Dict[str, Any]:
     """Get application settings from environment variables with caching."""
     # Parse crawl extensions from environment
-    crawl_extensions_str = os.getenv("CRAWL_EXTENSIONS", "html,htm,xhtml,php,asp,aspx,jsp,text,txt,csv,pdf,md")
+    # Added 'cms' as default for Times of India articles
+    crawl_extensions_str = os.getenv(
+        "CRAWL_EXTENSIONS",
+        "html,htm,xhtml,php,asp,aspx,jsp,text,txt,csv,pdf,md,json,xml,rss,atom,shtml,pl,py,rb,js,ts,jsx,tsx,vue,scss,css,less,cms"
+    )
     crawl_extensions = [ext.strip().lower() for ext in crawl_extensions_str.split(",") if ext.strip()]
+
+    # Parse default languages from environment
+    default_languages_str = os.getenv("DEFAULT_LANGUAGES", "en")
+    default_languages = [lang.strip().lower() for lang in default_languages_str.split(",") if lang.strip()]
+
+    # Parse skip extensions
+    skip_extensions_str = os.getenv(
+        "SKIP_EXTENSIONS",
+        "exe,dmg,zip,rar,7z,gz,tar,iso,bin,dat,mp3,mp4,avi,mkv,flv,wmv,mov,webm,pyc,pyo,so,dll,class,jar,war,ear,o,obj"
+    )
+    skip_extensions = [ext.strip().lower() for ext in skip_extensions_str.split(",") if ext.strip()]
+
+    # Parse allowed content types
+    allowed_content_types_str = os.getenv(
+        "ALLOWED_CONTENT_TYPES",
+        "text/html,text/plain,application/pdf,text/csv"
+    )
+    allowed_content_types = [ct.strip().lower() for ct in allowed_content_types_str.split(",") if ct.strip()]
 
     return {
         # ============================================
@@ -44,7 +67,10 @@ def get_settings() -> Dict[str, Any]:
 
         # File extension filtering for crawling
         "crawl_extensions": crawl_extensions,
-        "skip_extensions": os.getenv("SKIP_EXTENSIONS", "exe,dmg,zip,rar,7z,gz,tar,iso,bin,dat,mp3,mp4,avi,mkv,flv,wmv,mov,webm,pyc,pyo,so,dll,class,jar,war,ear,o,obj").split(","),
+        "skip_extensions": skip_extensions,
+
+        # Language settings
+        "default_languages": default_languages,
 
         # ============================================
         # Chunking Settings
@@ -106,10 +132,7 @@ def get_settings() -> Dict[str, Any]:
         # ============================================
         "allowed_domains": os.getenv("ALLOWED_DOMAINS", "").split(",") if os.getenv("ALLOWED_DOMAINS") else [],
         "blocked_extensions": os.getenv("BLOCKED_EXTENSIONS", ".exe,.dmg,.zip,.rar,.7z").split(","),
-        "allowed_content_types": os.getenv(
-            "ALLOWED_CONTENT_TYPES",
-            "text/html,text/plain,application/pdf,text/csv"
-        ).split(","),
+        "allowed_content_types": allowed_content_types,
 
         # ============================================
         # Security Settings
@@ -225,3 +248,8 @@ def is_testing() -> bool:
 def get_env() -> str:
     """Get current environment name."""
     return os.getenv("ENV", "development").lower()
+
+
+def get_default_languages() -> List[str]:
+    """Get default languages from settings."""
+    return settings.default_languages

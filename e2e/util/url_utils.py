@@ -5,6 +5,9 @@ from typing import Optional, Tuple
 from urllib.parse import urlparse
 
 from e2e.config.settings import settings
+from e2e.util.logging_utils import get_logger
+
+logger = get_logger("web_crawl_service.url_utils")
 
 
 def get_file_extension(url: str) -> str:
@@ -49,6 +52,10 @@ def is_crawlable_extension(url: str) -> bool:
 
     # Get crawlable extensions from settings
     crawl_extensions = settings.crawl_extensions
+
+    # Debug logging to see what extensions are available
+    if ext not in crawl_extensions:
+        logger.debug(f"Extension '{ext}' not found in crawl_extensions: {crawl_extensions[:20]}...")
 
     # Check if extension is in crawlable list
     return ext in crawl_extensions

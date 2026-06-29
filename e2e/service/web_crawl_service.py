@@ -4,7 +4,7 @@ import asyncio
 from collections import deque
 from datetime import datetime, timezone
 from io import BytesIO, StringIO
-from typing import Any, Optional
+from typing import Any, Optional, List
 from urllib.parse import urljoin, urlparse
 
 import aiohttp
@@ -23,8 +23,6 @@ from e2e.util.text_utils import clean_text, compute_checksum, extract_headings, 
 from e2e.util.url_utils import (
     get_file_extension,
     is_allowed_content_type,
-    is_crawlable_extension,
-    is_skip_extension,
     should_crawl_url,
 )
 
@@ -71,6 +69,7 @@ class WebCrawlService:
         self._stats: dict[str, Any] = {}
 
         # Log settings at startup
+        # Log settings at startup with detailed extension list
         logger.info(
             "WebCrawlService initialized with settings",
             extra={
@@ -80,8 +79,10 @@ class WebCrawlService:
                 "chunk_size": settings.chunk_size,
                 "batch_size": settings.batch_size,
                 "crawl_extensions": settings.crawl_extensions,
+                "crawl_extensions_count": len(settings.crawl_extensions),
                 "skip_extensions": settings.skip_extensions,
                 "allowed_content_types": settings.allowed_content_types,
+                "default_languages": settings.default_languages,
             }
         )
 
@@ -149,6 +150,143 @@ class WebCrawlService:
 
         return self._session
 
+    def _detect_language(self, text: str) -> str:
+        """
+        Detect the language of the text using simple heuristics.
+
+        For production, consider using a proper language detection library like:
+        - langdetect
+        - fasttext
+        - Google Cloud Translation API
+
+        Args:
+            text: The text to detect language for
+
+        Returns:
+            ISO 639-1 language code (e.g., 'en', 'hi', 'es')
+        """
+        if not text:
+            return "unknown"
+
+        # Simple heuristic: check for English characters
+        # Count English letters vs non-English
+        english_count = 0
+        non_english_count = 0
+
+        for char in text[:1000]:  # Sample first 1000 characters
+            if char.isalpha():
+                if 'a' <= char.lower() <= 'z':
+                    english_count += 1
+                else:
+                    non_english_count += 1
+
+        # If more than 70% English letters, consider it English
+        total = english_count + non_english_count
+        if total > 0 and english_count / total > 0.7:
+            return "en"
+
+        # Check for Hindi script (Devanagari)
+        # Devanagari Unicode range: U+0900–U+097F
+        devanagari_count = 0
+        for char in text[:1000]:
+            if '\u0900' <= char <= '\u097F':
+                devanagari_count += 1
+
+        if devanagari_count > 10:  # At least 10 Devanagari characters
+            return "hi"
+
+        # Check for Spanish
+        spanish_count = 0
+        spanish_chars = set("áéíóúñü¿¡")
+        for char in text[:1000]:
+            if char.lower() in spanish_chars:
+                spanish_count += 1
+
+        if spanish_count > 3:
+            return "es"
+
+        # Default to English if text is mostly ASCII
+        ascii_count = sum(1 for char in text[:1000] if ord(char) < 128)
+        if ascii_count / max(len(text[:1000]), 1) > 0.8:
+            return "en"
+
+        return "unknown"
+
+    def _is_allowed_domain(self, url: str, allowed_domains: List[str]) -> bool:
+        """
+        Check if a URL belongs to an allowed domain.
+
+        Args:
+            url: The URL to check
+            allowed_domains: List of allowed domains
+
+        Returns:
+            True if the URL domain is allowed, False otherwise
+        """
+        if not allowed_domains:
+            return True
+
+        parsed_url = urlparse(url)
+        domain = parsed_url.netloc.lower()
+
+        # Remove www prefix for comparison
+        if domain.startswith("www."):
+            domain = domain[4:]
+
+        for allowed in allowed_domains:
+            allowed_lower = allowed.lower()
+            if allowed_lower.startswith("www."):
+                allowed_lower = allowed_lower[4:]
+
+            # Check exact match or subdomain match
+            if domain == allowed_lower or domain.endswith(f".{allowed_lower}"):
+                return True
+
+        return False
+
+    def _is_allowed_path(self, url: str, allowed_paths: Optional[List[str]]) -> bool:
+        """
+        Check if a URL path is allowed based on allowed_paths list.
+
+        If allowed_paths is None or empty, all paths are allowed.
+
+        Args:
+            url: The URL to check
+            allowed_paths: List of allowed path prefixes (None means all paths allowed)
+
+        Returns:
+            True if the URL path is allowed, False otherwise
+        """
+        # If no allowed_paths specified, allow all paths
+        if not allowed_paths:
+            return True
+
+        parsed_url = urlparse(url)
+        path = parsed_url.path
+
+        # Normalize path: ensure it starts with /
+        if not path.startswith("/"):
+            path = "/" + path
+
+        # Remove trailing slash for comparison (except root)
+        if path != "/":
+            path = path.rstrip("/")
+
+        # Check if path starts with any allowed path
+        for allowed_path in allowed_paths:
+            # Normalize allowed path
+            if not allowed_path.startswith("/"):
+                allowed_path = "/" + allowed_path
+            if allowed_path != "/":
+                allowed_path = allowed_path.rstrip("/")
+
+            # Check if path starts with allowed_path
+            # Also allow exact match
+            if path == allowed_path or path.startswith(allowed_path + "/"):
+                return True
+
+        return False
+
     async def crawl_website(self, payload: CrawlRequest) -> dict[str, Any]:
         """
         Crawl a website asynchronously with parallel processing.
@@ -159,15 +297,49 @@ class WebCrawlService:
         root_url = str(payload.website_url)
         max_depth = payload.depth
 
+        # Extract domain from root URL
+        root_domain = urlparse(root_url).netloc
+
+        # Build allowed domains list
+        # Default: use the root domain if not specified
+        if payload.allowed_domains is not None:
+            allowed_domains = payload.allowed_domains
+        else:
+            allowed_domains = [root_domain]
+
+        # Remove any protocol prefixes and clean up
+        allowed_domains = [domain.replace("http://", "").replace("https://", "").strip("/") for domain in allowed_domains]
+
+        # Build allowed paths list
+        # Default: None means all paths are allowed
+        allowed_paths = payload.allowed_paths  # Can be None, empty list, or list of paths
+
+        # Language settings - use request languages or fall back to default from .env
+        if payload.allowed_languages is not None:
+            allowed_languages = payload.allowed_languages
+        else:
+            allowed_languages = settings.default_languages
+
+        # Ensure we have at least one language
+        if not allowed_languages:
+            allowed_languages = ["en"]
+
+        # Max links override
+        max_links = payload.max_links or settings.max_links
+
         logger.info(
             "Starting concurrent crawl",
             extra={
                 "root_url": root_url,
+                "root_domain": root_domain,
                 "user": payload.user,
-                "max_links": settings.max_links,
+                "max_links": max_links,
                 "max_depth": max_depth,
                 "max_parallel": settings.max_parallel_crawling,
                 "max_workers": settings.max_workers,
+                "allowed_domains": allowed_domains,
+                "allowed_paths": allowed_paths if allowed_paths is not None else "ALL",
+                "allowed_languages": allowed_languages,
                 "crawl_extensions": settings.crawl_extensions,
                 "skip_extensions": settings.skip_extensions,
                 "allowed_content_types": settings.allowed_content_types,
@@ -195,7 +367,7 @@ class WebCrawlService:
             await self._ensure_session()
 
             # Continue processing until queue is empty or max_links reached
-            while self._url_queue and len(self._visited_urls) < settings.max_links:
+            while self._url_queue and len(self._visited_urls) < max_links:
                 tasks = []
                 batch_size = min(
                     settings.max_parallel_crawling * 2,
@@ -233,7 +405,10 @@ class WebCrawlService:
 
                     # Create task with semaphore control
                     task = asyncio.create_task(
-                        self._crawl_with_semaphore(url, payload.user, root_url, current_depth)
+                        self._crawl_with_semaphore(
+                            url, payload.user, root_url, current_depth,
+                            allowed_domains, allowed_paths, allowed_languages
+                        )
                     )
                     tasks.append(task)
 
@@ -289,14 +464,32 @@ class WebCrawlService:
             elif result:
                 pass
 
-    async def _crawl_with_semaphore(self, url: str, user: str, root_url: str, depth: int) -> Optional[dict[str, Any]]:
+    async def _crawl_with_semaphore(
+        self,
+        url: str,
+        user: str,
+        root_url: str,
+        depth: int,
+        allowed_domains: List[str],
+        allowed_paths: Optional[List[str]],
+        allowed_languages: List[str]
+    ) -> Optional[dict[str, Any]]:
         """
         Crawl a URL with semaphore-based concurrency control.
         """
         async with self._semaphore:
-            return await self._crawl_url(url, user, root_url, depth)
+            return await self._crawl_url(url, user, root_url, depth, allowed_domains, allowed_paths, allowed_languages)
 
-    async def _crawl_url(self, url: str, user: str, root_url: str, depth: int) -> Optional[dict[str, Any]]:
+    async def _crawl_url(
+        self,
+        url: str,
+        user: str,
+        root_url: str,
+        depth: int,
+        allowed_domains: List[str],
+        allowed_paths: Optional[List[str]],
+        allowed_languages: List[str]
+    ) -> Optional[dict[str, Any]]:
         """
         Crawl a single URL asynchronously.
         """
@@ -307,6 +500,25 @@ class WebCrawlService:
             content_text, metadata = await self._fetch_and_extract_async(url)
 
             if content_text:
+                # Detect language of the content
+                detected_language = self._detect_language(content_text)
+
+                # Check if detected language is allowed
+                if detected_language != "unknown" and detected_language not in allowed_languages:
+                    logger.info(
+                        f"Skipping URL due to language: {detected_language} (allowed: {allowed_languages})",
+                        extra={
+                            "url": url,
+                            "detected_language": detected_language,
+                            "allowed_languages": allowed_languages
+                        }
+                    )
+                    self._skipped_urls.append({
+                        "url": url,
+                        "reason": f"Language '{detected_language}' not in allowed list"
+                    })
+                    return {"url": url, "processed": False, "depth": depth, "skipped": True}
+
                 self._processed_count += 1
                 logger.info(
                     "Extracted content",
@@ -314,7 +526,8 @@ class WebCrawlService:
                         "url": url,
                         "content_length": len(content_text),
                         "processed": self._processed_count,
-                        "depth": depth
+                        "depth": depth,
+                        "detected_language": detected_language
                     }
                 )
 
@@ -338,7 +551,7 @@ class WebCrawlService:
                 }
             )
 
-            # Add new links to queue with incremented depth (filtering by extension)
+            # Add new links to queue with incremented depth (filtering by extension, domain, and path)
             next_depth = depth + 1
             links_added = 0
             links_skipped = 0
@@ -353,13 +566,36 @@ class WebCrawlService:
 
                 if not should_crawl:
                     links_skipped += 1
-                    # Log skipped links at debug level to avoid log spam
                     logger.debug(
                         f"Skipping link: {reason}",
                         extra={
                             "link": normalized_link,
                             "extension": get_file_extension(normalized_link),
                             "reason": reason
+                        }
+                    )
+                    continue
+
+                # Check if link is in allowed domains
+                if not self._is_allowed_domain(normalized_link, allowed_domains):
+                    links_skipped += 1
+                    logger.debug(
+                        f"Skipping link: domain not in allowed list",
+                        extra={
+                            "link": normalized_link,
+                            "allowed_domains": allowed_domains
+                        }
+                    )
+                    continue
+
+                # Check if link path is allowed (if allowed_paths is specified)
+                if allowed_paths is not None and not self._is_allowed_path(normalized_link, allowed_paths):
+                    links_skipped += 1
+                    logger.debug(
+                        f"Skipping link: path not in allowed paths",
+                        extra={
+                            "link": normalized_link,
+                            "allowed_paths": allowed_paths
                         }
                     )
                     continue

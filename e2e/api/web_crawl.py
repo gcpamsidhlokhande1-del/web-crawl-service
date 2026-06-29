@@ -109,6 +109,12 @@ async def crawl_website(
     base_url = str(request.base_url).rstrip("/")
     status_url = f"{base_url}/api/web/crawl/status/{job_id}"
 
+    # Convert payload to dict with proper serialization
+    payload_dict = payload.model_dump()
+    # Convert HttpUrl to string for JSON serialization
+    if "website_url" in payload_dict:
+        payload_dict["website_url"] = str(payload_dict["website_url"])
+
     # Store job information with thread-safe lock
     async with _job_lock:
         _job_store[job_id] = {
@@ -124,7 +130,7 @@ async def crawl_website(
             "total_chunks_created": None,
             "error_details": None,
             "request_id": request_id,
-            "payload": payload.model_dump(),
+            "payload": payload_dict,  # Use the serialized dict
         }
         _persist_job_store()
 
@@ -135,7 +141,11 @@ async def crawl_website(
             "website_url": str(payload.website_url),
             "user": payload.user,
             "request_id": request_id,
-            "concurrency": settings.max_parallel_crawling
+            "concurrency": settings.max_parallel_crawling,
+            "allowed_domains": payload.allowed_domains,
+            "allowed_paths": payload.allowed_paths,
+            "allowed_languages": payload.allowed_languages,
+            "max_links": payload.max_links or settings.max_links,
         }
     )
 
@@ -240,6 +250,10 @@ async def _process_crawl_job(job_id: str, request_id: str) -> None:
             chunk_size=payload_data.get("chunk_size", 1000),
             chunk_overlap=payload_data.get("chunk_overlap", 200),
             user=payload_data.get("user", "system"),
+            allowed_domains=payload_data.get("allowed_domains"),
+            allowed_paths=payload_data.get("allowed_paths"),
+            allowed_languages=payload_data.get("allowed_languages"),
+            max_links=payload_data.get("max_links"),
         )
 
         # Create service instance and execute crawl
@@ -280,7 +294,7 @@ async def _process_crawl_job(job_id: str, request_id: str) -> None:
 
     except Exception as exc:
         error_message = str(exc)
-        error_traceback = traceback.format_exc()  # Add traceback
+        error_traceback = traceback.format_exc()
         logger.exception(
             "Crawl job failed",
             extra={
