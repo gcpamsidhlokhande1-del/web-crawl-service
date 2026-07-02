@@ -74,7 +74,7 @@ async def upload_file(
     )
 
     try:
-        # Ensure bucket exists
+        # Ensure bucket exists (already called in __init__, but safe to call again)
         gcs_client.ensure_bucket_exists()
 
         # Read file content
@@ -88,8 +88,10 @@ async def upload_file(
                 detail=f"File too large: {file_size_mb:.2f}MB. Max size: {settings.max_file_size_mb}MB"
             )
 
-        # Determine content type
-        content_type = file.content_type or get_content_type_from_extension(file.filename)
+        # IMPORTANT: Let the CloudStorageClient auto-detect content type
+        # Do NOT override with file.content_type or get_content_type_from_extension
+        # Pass None to let the client detect from file name and content
+        content_type = None  # Let client auto-detect
 
         # Prepare metadata
         metadata = {
@@ -99,15 +101,15 @@ async def upload_file(
             "user": user,
             "upload_timestamp": datetime.now(timezone.utc).isoformat(),
             "file_name": file.filename,
-            "content_type": content_type,
+            # Don't set content_type in metadata - let it be detected
         }
 
-        # Upload to Cloud Storage
+        # Upload to Cloud Storage - let client detect content type
         gcs_uri = gcs_client.upload_content(
             content=content,
             file_name=file.filename,
             source_url=source_url or "manual_upload",
-            content_type=content_type,
+            content_type=None,  # Auto-detect
             metadata=metadata,
         )
 
