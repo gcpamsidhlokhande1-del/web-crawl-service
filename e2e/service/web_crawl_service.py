@@ -322,7 +322,7 @@ class WebCrawlService:
 
         # Ensure we have at least one language
         if not allowed_languages:
-            allowed_languages = ["en"]
+            allowed_languages = ["en", "us"]
 
         # Max links override
         max_links = payload.max_links or settings.max_links

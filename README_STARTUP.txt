@@ -8,8 +8,6 @@ This project uses Google Application Default Credentials (ADC) via gcloud.
 No service-account JSON file is required.
 Make sure the active gcloud project matches `GCP_PROJECT` in `.env`.
 
-
-
 Startup command:
 uvicorn app:app --host 0.0.0.0 --port 8000
 
@@ -22,8 +20,6 @@ python -m pip install -r requirements.txt
 
 Or on PowerShell:
 .\install_dependencies.ps1
-
-
 
 # 1. Create a fresh virtual environment
 python -m venv venv

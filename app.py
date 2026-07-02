@@ -14,7 +14,7 @@ import google.auth
 from google.auth import default as google_auth_default
 from google.auth.exceptions import DefaultCredentialsError
 
-from e2e.api import index_operation, web_crawl, web_query
+from e2e.api import file_upload, index_operation, web_crawl, web_query
 from e2e.util.logging_utils import get_logger
 
 load_dotenv(dotenv_path=Path('.env'))
@@ -42,6 +42,8 @@ app.add_middleware(
 app.include_router(web_crawl.router, prefix="/api/web", tags=["Web Crawl"])
 app.include_router(web_query.router, prefix="/api/web", tags=["Web Query"])
 app.include_router(index_operation.router, prefix="/api/index", tags=["Index Management"])
+app.include_router(file_upload.router, prefix="/api/files", tags=["File Upload"])  # NEW
+
 
 @app.get("/")
 async def root():
@@ -54,11 +56,10 @@ async def root():
     }
 
 
-@app.get("/health")
+@app.get("/api/health")
 async def health():
     """Health check endpoint."""
     return {"status": "healthy"}
-
 
 
 def validate_adc() -> None:

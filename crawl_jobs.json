@@ -26,6 +26,37 @@
     "total_pages_crawled": 2,
     "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
   },
+  "20fd3e32-727f-485a-a80b-b78b528298ff": {
+    "completed_at": "2026-07-01T03:19:36.598885+00:00",
+    "created_at": "2026-07-01T03:19:25.953314+00:00",
+    "error_details": null,
+    "inserted_rows": 0,
+    "job_id": "20fd3e32-727f-485a-a80b-b78b528298ff",
+    "message": "Crawl completed successfully",
+    "payload": {
+      "allowed_domains": [
+        "wellington.com"
+      ],
+      "allowed_languages": [
+        "us"
+      ],
+      "allowed_paths": [
+        "/en"
+      ],
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 10,
+      "max_links": 1000,
+      "user": "system",
+      "website_url": "https://www.wellington.com/en/insights/"
+    },
+    "request_id": "b9d89138-6a0d-4a67-80f5-714eccbbc395",
+    "started_at": "2026-07-01T03:19:25.957192+00:00",
+    "status": "completed",
+    "total_chunks_created": 0,
+    "total_pages_crawled": 0,
+    "website_url": "https://www.wellington.com/en/insights/"
+  },
   "246b8f1d-1131-49eb-8eeb-73bc8aab19b7": {
     "completed_at": "2026-06-28T17:34:42.168289+00:00",
     "created_at": "2026-06-28T17:34:10.785657+00:00",
@@ -56,6 +87,37 @@
     "total_chunks_created": 91,
     "total_pages_crawled": 4,
     "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+  },
+  "25d6e984-18c6-4eba-b0df-77a1c36a18ea": {
+    "completed_at": "2026-07-01T02:57:41.679638+00:00",
+    "created_at": "2026-07-01T02:57:35.144007+00:00",
+    "error_details": null,
+    "inserted_rows": 0,
+    "job_id": "25d6e984-18c6-4eba-b0df-77a1c36a18ea",
+    "message": "Crawl completed successfully",
+    "payload": {
+      "allowed_domains": [
+        "blackrock.com"
+      ],
+      "allowed_languages": [
+        "us"
+      ],
+      "allowed_paths": [
+        "/us"
+      ],
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 10,
+      "max_links": 1000,
+      "user": "system",
+      "website_url": "https://www.blackrock.com/us/individual/products/investment-funds/"
+    },
+    "request_id": "a4aa1fd2-1dd0-4fc2-8f3c-6012950567c7",
+    "started_at": "2026-07-01T02:57:35.147098+00:00",
+    "status": "completed",
+    "total_chunks_created": 0,
+    "total_pages_crawled": 0,
+    "website_url": "https://www.blackrock.com/us/individual/products/investment-funds/"
   },
   "37ed6b36-41cd-4ecd-a268-e11d69438ff9": {
     "completed_at": "2026-06-28T19:20:04.140706+00:00",
@@ -161,5 +223,36 @@
     "total_chunks_created": null,
     "total_pages_crawled": null,
     "website_url": "https://timesofindia.indiatimes.com/india/maharashtra/"
+  },
+  "de1bd515-1da9-4415-bfa4-310b83ece9a5": {
+    "completed_at": "2026-07-01T03:16:29.020045+00:00",
+    "created_at": "2026-07-01T03:16:22.177860+00:00",
+    "error_details": null,
+    "inserted_rows": 0,
+    "job_id": "de1bd515-1da9-4415-bfa4-310b83ece9a5",
+    "message": "Crawl completed successfully",
+    "payload": {
+      "allowed_domains": [
+        "wellington.com"
+      ],
+      "allowed_languages": [
+        "us"
+      ],
+      "allowed_paths": [
+        "/en"
+      ],
+      "chunk_overlap": 200,
+      "chunk_size": 1000,
+      "depth": 10,
+      "max_links": 1000,
+      "user": "system",
+      "website_url": "https://www.wellington.com/en/insights/"
+    },
+    "request_id": "b0f07a92-f126-4344-b230-1cf6d010dc15",
+    "started_at": "2026-07-01T03:16:22.182891+00:00",
+    "status": "completed",
+    "total_chunks_created": 0,
+    "total_pages_crawled": 0,
+    "website_url": "https://www.wellington.com/en/insights/"
   }
 }

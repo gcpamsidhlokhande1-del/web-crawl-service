@@ -6,7 +6,6 @@ from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
 
-# Force reload of .env file
 load_dotenv(override=True)
 
 
@@ -14,7 +13,6 @@ load_dotenv(override=True)
 def get_settings() -> Dict[str, Any]:
     """Get application settings from environment variables with caching."""
     # Parse crawl extensions from environment
-    # Added 'cms' as default for Times of India articles
     crawl_extensions_str = os.getenv(
         "CRAWL_EXTENSIONS",
         "html,htm,xhtml,php,asp,aspx,jsp,text,txt,csv,pdf,md,json,xml,rss,atom,shtml,pl,py,rb,js,ts,jsx,tsx,vue,scss,css,less,cms"
@@ -35,7 +33,7 @@ def get_settings() -> Dict[str, Any]:
     # Parse allowed content types
     allowed_content_types_str = os.getenv(
         "ALLOWED_CONTENT_TYPES",
-        "text/html,text/plain,application/pdf,text/csv"
+        "text/html,text/plain,application/pdf,text/csv,application/json"
     )
     allowed_content_types = [ct.strip().lower() for ct in allowed_content_types_str.split(",") if ct.strip()]
 
@@ -46,6 +44,13 @@ def get_settings() -> Dict[str, Any]:
         "gcp_project": os.getenv("GCP_PROJECT", ""),
         "bq_dataset": os.getenv("BQ_DATASET", ""),
         "bq_table": os.getenv("BQ_TABLE", "web_crawl_data"),
+
+        # ============================================
+        # Cloud Storage Settings
+        # ============================================
+        "storage_bucket": os.getenv("STORAGE_BUCKET", ""),
+        "storage_prefix": os.getenv("STORAGE_PREFIX", "crawled_data/"),
+        "large_file_threshold_mb": int(os.getenv("LARGE_FILE_THRESHOLD_MB", "1")),
 
         # ============================================
         # AI & Embedding Settings
@@ -75,9 +80,9 @@ def get_settings() -> Dict[str, Any]:
         # ============================================
         # Chunking Settings
         # ============================================
-        "chunk_size": int(os.getenv("CHUNK_SIZE", "1000")),  # Characters per chunk
+        "chunk_size": int(os.getenv("CHUNK_SIZE", "1000")),
         "chunk_overlap": int(os.getenv("CHUNK_OVERLAP", "200")),
-        "max_chunk_size_mb": int(os.getenv("MAX_CHUNK_SIZE_MB", "1")),  # 1MB default
+        "max_chunk_size_mb": int(os.getenv("MAX_CHUNK_SIZE_MB", "1")),
 
         # ============================================
         # BigQuery Settings
@@ -112,13 +117,7 @@ def get_settings() -> Dict[str, Any]:
         # ============================================
         "rate_limit_enabled": os.getenv("RATE_LIMIT_ENABLED", "true").lower() == "true",
         "rate_limit_requests": int(os.getenv("RATE_LIMIT_REQUESTS", "100")),
-        "rate_limit_period": int(os.getenv("RATE_LIMIT_PERIOD", "60")),  # seconds
-
-        # ============================================
-        # Storage Settings
-        # ============================================
-        "storage_bucket": os.getenv("STORAGE_BUCKET", ""),
-        "storage_prefix": os.getenv("STORAGE_PREFIX", "crawled_data/"),
+        "rate_limit_period": int(os.getenv("RATE_LIMIT_PERIOD", "60")),
 
         # ============================================
         # Vector Index Settings
@@ -143,14 +142,7 @@ def get_settings() -> Dict[str, Any]:
 
 
 class Settings:
-    """
-    Singleton settings class for type-safe access with attribute notation.
-
-    Usage:
-        from e2e.config.settings import settings
-        print(settings.max_links)
-        print(settings.get("chunk_size", 1000))
-    """
+    """Singleton settings class for type-safe access."""
 
     _instance: Optional["Settings"] = None
     _settings: Dict[str, Any] = {}
@@ -162,63 +154,49 @@ class Settings:
         return cls._instance
 
     def __getattr__(self, name: str) -> Any:
-        """Allow attribute-style access to settings."""
         if name in self._settings:
             return self._settings[name]
-        # Handle private attributes
         if name.startswith("_"):
             return super().__getattr__(name)
         raise AttributeError(f"Setting '{name}' not found. Available settings: {list(self._settings.keys())}")
 
     def __getitem__(self, key: str) -> Any:
-        """Allow dictionary-style access to settings."""
         if key in self._settings:
             return self._settings[key]
         raise KeyError(f"Setting '{key}' not found")
 
     def __contains__(self, key: str) -> bool:
-        """Check if a setting exists."""
         return key in self._settings
 
     def get(self, key: str, default: Any = None) -> Any:
-        """Get a setting with a default value."""
         return self._settings.get(key, default)
 
     def keys(self) -> list[str]:
-        """Get all setting keys."""
         return list(self._settings.keys())
 
     def values(self) -> list[Any]:
-        """Get all setting values."""
         return list(self._settings.values())
 
     def items(self) -> list[tuple[str, Any]]:
-        """Get all setting items."""
         return list(self._settings.items())
 
     def update(self, **kwargs) -> None:
-        """Update settings dynamically (useful for testing)."""
         self._settings.update(kwargs)
 
     def reload(self) -> None:
-        """Reload settings from environment variables."""
         self._settings = get_settings()
 
     def as_dict(self) -> Dict[str, Any]:
-        """Return a copy of all settings as a dictionary."""
         return self._settings.copy()
 
     def to_json(self) -> str:
-        """Return settings as JSON string."""
         import json
         return json.dumps(self._settings, default=str, indent=2)
 
     def __repr__(self) -> str:
-        """String representation of settings."""
         return f"Settings({self._settings})"
 
     def __str__(self) -> str:
-        """User-friendly string representation."""
         return f"Settings with {len(self._settings)} configuration items"
 
 
@@ -231,25 +209,20 @@ settings = Settings()
 # ============================================
 
 def is_development() -> bool:
-    """Check if running in development environment."""
     return os.getenv("ENV", "development").lower() in ["development", "dev", "local"]
 
 
 def is_production() -> bool:
-    """Check if running in production environment."""
     return os.getenv("ENV", "development").lower() in ["production", "prod"]
 
 
 def is_testing() -> bool:
-    """Check if running in testing environment."""
     return os.getenv("ENV", "development").lower() in ["testing", "test"]
 
 
 def get_env() -> str:
-    """Get current environment name."""
     return os.getenv("ENV", "development").lower()
 
 
 def get_default_languages() -> List[str]:
-    """Get default languages from settings."""
     return settings.default_languages
